@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fantasy Office Adventure</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('pixel-office-background.jpg') center center / cover no-repeat;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    #game {
+    width: 90vw;
+    max-width: 500px;
+	display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    background-color: rgba(30, 30, 30, 0.9);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #000;
+    }
+    .question {
+      margin-bottom: 45px;
+      line-height: 1.9;
+    }
+    .choice-button {
+      display: block;
+      margin: 5px 0;
+      padding: 10px;
+      background-color: #444;
+      color: white;
+     
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+
+    }
+    .choice-button:hover {
+      background-color: #555;
+    }
+    #scene-image {
+      width: 100%;
+      height: auto;
+      margin-bottom: 10px;
+      display: none;
+    }
+    #comment {
+      margin-top: 10px;
+      font-style: italic;
+      color: #ccc;
+    }
+#scene-image {
+display: flex;
+  width: 100px; /* or try 80px, 120px depending on your preference */
+  height: auto;
+justify-content: center;
+  margin-bottom: 10px;
+  display: none;
+}
+
+  </style>
+</head>
+<body>
+  <div id="game">
+    <img id="scene-image" src="" />
+    <div class="question" id="question"></div>
+    <div id="choices"></div>
+    <div id="comment"></div>
+  </div>
+
+  <script>
+const scenes = [
+  {
+    text: "You awaken in your cubicle. The lights flicker. Sprinkles the office cat stares at you.",
+    image: "sprinkles-ghost.png",
+    choices: [
+      { text: "Pet Sprinkles", next: 2 },
+      { text: "Ignore Sprinkles", next: 1 }
+    ]
+  },
+  {
+    text: "Sprinkles purrs and grants you a magical stapler.",
+    image: "sprinkles-ghost.png",
+    choices: [
+      { text: "Use it to staple reality", next: 3 },
+      { text: "File it under 'M'", next: 4 }
+    ]
+  },
+  {
+    text: "Sprinkles vanishes. Your inbox now contains 999 unread scrolls.",
+    image: "sprinkles-ghost.png",
+    choices: [
+      { text: "Read the scrolls", next: 5 },
+      { text: "Burn the inbox", next: 6 }
+    ]
+  },
+  {
+    text: "Reality is stapled. You now work in a parallel dimension where meetings are illegal.",
+    choices: [],
+    ending: "win",
+    comment: "You are now free. Sprinkles approves."
+  },
+  {
+    text: "You file the stapler. It bites you. You become a paper zombie.",
+    choices: [],
+    ending: "lose",
+    comment: "You now hunger for TPS reports."
+  },
+  {
+    text: "The scrolls whisper secrets of the office. You learn the location of the Forbidden Break Room.",
+    image: "sprinkles-ghost.png",
+    choices: [
+      { text: "Enter the break room", next: 7 },
+      { text: "Tell HR", next: 8 }
+    ]
+  },
+  {
+    text: "The inbox explodes. You are covered in glitter and regret.",
+    choices: [],
+    ending: "lose",
+    comment: "At least you sparkle now."
+  },
+  {
+    text: "The break room contains a portal and a vending machine that dispenses swords.",
+    choices: [
+      { text: "Take a sword", next: 9 },
+      { text: "Enter the portal", next: 10 }
+    ]
+  },
+  {
+    text: "HR sends you a strongly worded scroll. You are demoted to Dungeon Mail Clerk.",
+    choices: [],
+    ending: "lose",
+    comment: "You now deliver cursed memos."
+  },
+  {
+    text: "You wield the sword of Overtime. You feel powerful.",
+    choices: [
+      { text: "Challenge the boss", next: 11 },
+      { text: "Slice through red tape", next: 12 }
+    ]
+  },
+  {
+    text: "You enter the portal and arrive in the Land of Forgotten Deadlines.",
+    choices: [
+      { text: "Search for Sprinkles", next: 13 },
+      { text: "Build a fort from old memos", next: 14 }
+    ]
+  },
+  {
+    text: "You defeat the boss in single combat. You are now CEO.",
+    image: "boss-character.png",
+    choices: [],
+    ending: "win",
+    comment: "Sprinkles is your VP of naps."
+  },
+  {
+    text: "You slice through bureaucracy. Everyone is confused but grateful.",
+    choices: [],
+    ending: "win",
+    comment: "You are now the hero of the cubicles."
+  },
+  {
+    text: "You find Sprinkles meditating on a pile of expired PTO forms.",
+    image: "sprinkles-ghost.png",
+    choices: [
+      { text: "Join meditation", next: 15 },
+      { text: "Ask for wisdom", next: 16 }
+    ]
+  },
+  {
+    text: "You build a order fort. It collapses. You are buried in a S&%! work enviroment",
+    choices: [],
+    ending: "lose",
+    comment: "Death by documentation."
+  },
+  {
+    text: "You achieve inner peace. You float above your desk.",
+    choices: [],
+    ending: "win",
+    comment: "Sprinkles nods in approval."
+  },
+  {
+    text: "Sprinkles says: 'The true enemy is the calendar.'",
+    image: "sprinkles-ghost.png",
+    choices: [
+      { text: "Destroy the calendar", next: 17 },
+      { text: "Ignore the cat", next: 18 }
+    ]
+  },
+  {
+    text: "You tear the calendar. Time unravels. You are free.",
+    choices: [],
+    ending: "win",
+    comment: "No more deadlines. Just vibes."
+  },
+  {
+    text: "You ignore Sprinkles. He vanishes. You are now stuck in a meeting loop.",
+    choices: [],
+    ending: "lose",
+    comment: "Every meeting is a status update."
+  },
+  {
+    text: "You reach the final door. Sprinkles waits. 'Are you ready?' he asks.",
+    image: "sprinkles-ghost.png",
+    choices: [
+      { text: "Yes", next: 34 },
+      { text: "No", next: 35 }
+    ]
+  },
+  {
+    text: "You step through and become one with the office mythos.",
+    choices: [],
+    ending: "win",
+    comment: "You are eternal. Sprinkles purrs."
+  },
+  {
+    text: "You hesitate. The door vanishes. You are now middle management.",
+    image: "boss-character.png",
+    choices: [],
+    ending: "lose",
+    comment: "Endless meetings await."
+  }
+];
+
+
+    let currentScene = 0;
+
+    function renderScene() {
+      const scene = scenes[currentScene];
+      document.getElementById("question").innerText = scene.text;
+      const choicesDiv = document.getElementById("choices");
+      const commentDiv = document.getElementById("comment");
+      const image = document.getElementById("scene-image");
+
+      choicesDiv.innerHTML = "";
+      commentDiv.innerText = "";
+
+      if (scene.image) {
+        image.src = scene.image;
+        image.style.display = "block";
+      } else {
+        image.style.display = "none";
+      }
+
+      if (scene.choices.length === 0) {
+        const btn = document.createElement("button");
+        btn.className = "choice-button";
+        btn.innerText = "Restart";
+        btn.onclick = () => {
+          currentScene = 0;
+          renderScene();
+        };
+        choicesDiv.appendChild(btn);
+        if (scene.comment) {
+          commentDiv.innerText = scene.comment;
+        }
+        return;
+      }
+
+      scene.choices.forEach((choice) => {
+        const button = document.createElement("button");
+        button.className = "choice-button";
+        button.innerText = choice.text;
+        button.onclick = () => {
+          currentScene = choice.next;
+          renderScene();
+        };
+        choicesDiv.appendChild(button);
+      });
+    }
+
+    renderScene();
+  </script>
+</body>
+</html>
